@@ -1,0 +1,6 @@
+{
+  "name": "EscudoWeb",
+  "description": "Navegador em tela cheia com bloqueio avançado de anúncios, rastreadores e pop-ups.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

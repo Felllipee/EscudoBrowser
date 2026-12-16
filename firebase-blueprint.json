@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "UserSyncProfile": {
+      "title": "UserSyncProfile",
+      "description": "Configurações de proteção, cache, leitura OCR/narração, abas e contadores sincronizados com a conta Google do usuário",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID do proprietário" },
+        "displayName": { "type": "string", "description": "Nome público de exibição" },
+        "adBlockEnabled": { "type": "boolean", "description": "Escudo anti-anúncios ativo" },
+        "cosmeticFilterEnabled": { "type": "boolean", "description": "Filtro cosmético e YouTube ativo" },
+        "popupBlockEnabled": { "type": "boolean", "description": "Bloqueio de pop-ups e redirecionamentos" },
+        "blockCookiesAndAntiAdblock": { "type": "boolean", "description": "Bloqueio de avisos de cookies e anti-adblock" },
+        "desktopMode": { "type": "boolean", "description": "Modo computador ativo" },
+        "autoHideToolbar": { "type": "boolean", "description": "Auto-ocultar controles flutuantes" },
+        "smartCacheEnabled": { "type": "boolean", "description": "Cache inteligente e offline ativo" },
+        "narrationSpeechRate": { "type": "number", "description": "Velocidade da narração sincronizada (0.5 a 2.5)" },
+        "autoScrollWithNarration": { "type": "boolean", "description": "Rolagem automática sincronizada com a narração" },
+        "syncTabsEnabled": { "type": "boolean", "description": "Sincronizar abas abertas" },
+        "syncBookmarksEnabled": { "type": "boolean", "description": "Sincronizar favoritos" },
+        "syncHistoryEnabled": { "type": "boolean", "description": "Sincronizar histórico recente" },
+        "syncSettingsEnabled": { "type": "boolean", "description": "Sincronizar configurações e filtros" },
+        "totalAdsBlockedAllTime": { "type": "integer", "description": "Total acumulado de anúncios bloqueados" },
+        "whitelistedDomains": { "type": "array", "items": { "type": "string" } },
+        "customBlockedDomains": { "type": "array", "items": { "type": "string" } },
+        "zappedRules": { "type": "array", "items": { "type": "string" } },
+        "recentUrls": { "type": "array", "items": { "type": "string" } },
+        "syncedTabs": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "adBlockEnabled",
+        "cosmeticFilterEnabled",
+        "popupBlockEnabled",
+        "blockCookiesAndAntiAdblock",
+        "desktopMode",
+        "autoHideToolbar",
+        "totalAdsBlockedAllTime",
+        "whitelistedDomains",
+        "customBlockedDomains",
+        "zappedRules",
+        "recentUrls",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SyncedBookmark": {
+      "title": "SyncedBookmark",
+      "description": "Site favorito sincronizado na conta Google do usuário",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID do proprietário" },
+        "title": { "type": "string", "description": "Nome do site favorito" },
+        "url": { "type": "string", "description": "URL normalizada do site favorito" },
+        "sortOrder": { "type": "integer", "description": "Posição de ordenação" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "url", "sortOrder", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSyncProfile" },
+      "description": "Perfil e preferências sincronizadas do navegador por usuário"
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/SyncedBookmark" },
+      "description": "Favoritos sincronizados pertencentes ao usuário"
+    }
+  }
+}

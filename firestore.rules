@@ -1,0 +1,141 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserSync(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'adBlockEnabled',
+          'cosmeticFilterEnabled',
+          'popupBlockEnabled',
+          'blockCookiesAndAntiAdblock',
+          'desktopMode',
+          'autoHideToolbar',
+          'totalAdsBlockedAllTime',
+          'whitelistedDomains',
+          'customBlockedDomains',
+          'zappedRules',
+          'recentUrls',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId',
+          'displayName',
+          'adBlockEnabled',
+          'cosmeticFilterEnabled',
+          'popupBlockEnabled',
+          'blockCookiesAndAntiAdblock',
+          'desktopMode',
+          'autoHideToolbar',
+          'smartCacheEnabled',
+          'narrationSpeechRate',
+          'autoScrollWithNarration',
+          'syncTabsEnabled',
+          'syncBookmarksEnabled',
+          'syncHistoryEnabled',
+          'syncSettingsEnabled',
+          'totalAdsBlockedAllTime',
+          'whitelistedDomains',
+          'customBlockedDomains',
+          'zappedRules',
+          'recentUrls',
+          'syncedTabs',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.userId is string &&
+        data.userId == userId &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
+        data.adBlockEnabled is bool &&
+        data.cosmeticFilterEnabled is bool &&
+        data.popupBlockEnabled is bool &&
+        data.blockCookiesAndAntiAdblock is bool &&
+        data.desktopMode is bool &&
+        data.autoHideToolbar is bool &&
+        (!('smartCacheEnabled' in data) || data.smartCacheEnabled is bool) &&
+        (!('narrationSpeechRate' in data) || (data.narrationSpeechRate is number && data.narrationSpeechRate >= 0.5 && data.narrationSpeechRate <= 2.5)) &&
+        (!('autoScrollWithNarration' in data) || data.autoScrollWithNarration is bool) &&
+        (!('syncTabsEnabled' in data) || data.syncTabsEnabled is bool) &&
+        (!('syncBookmarksEnabled' in data) || data.syncBookmarksEnabled is bool) &&
+        (!('syncHistoryEnabled' in data) || data.syncHistoryEnabled is bool) &&
+        (!('syncSettingsEnabled' in data) || data.syncSettingsEnabled is bool) &&
+        data.totalAdsBlockedAllTime is int &&
+        data.totalAdsBlockedAllTime >= 0 &&
+        data.whitelistedDomains is list &&
+        data.whitelistedDomains.size() <= 200 &&
+        data.customBlockedDomains is list &&
+        data.customBlockedDomains.size() <= 300 &&
+        data.zappedRules is list &&
+        data.zappedRules.size() <= 500 &&
+        data.recentUrls is list &&
+        data.recentUrls.size() <= 20 &&
+        (!('syncedTabs' in data) || (data.syncedTabs is list && data.syncedTabs.size() <= 25)) &&
+        data.createdAt is timestamp &&
+        data.createdAt <= request.time &&
+        data.updatedAt is timestamp &&
+        data.updatedAt <= request.time;
+    }
+
+    function isValidBookmark(data, userId) {
+      return data.keys().hasAll(['userId', 'title', 'url', 'sortOrder', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'title', 'url', 'sortOrder', 'createdAt', 'updatedAt']) &&
+        data.userId is string &&
+        data.userId == userId &&
+        data.title is string &&
+        data.title.size() > 0 &&
+        data.title.size() <= 100 &&
+        data.url is string &&
+        data.url.size() > 0 &&
+        data.url.size() <= 1000 &&
+        data.sortOrder is int &&
+        data.sortOrder >= 0 &&
+        data.createdAt is timestamp &&
+        data.createdAt <= request.time &&
+        data.updatedAt is timestamp &&
+        data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidUserSync(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        isValidUserSync(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner(userId);
+
+      match /bookmarks/{bookmarkId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidBookmark(incoming(), userId);
+        allow update: if isOwner(userId) &&
+          isValidBookmark(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

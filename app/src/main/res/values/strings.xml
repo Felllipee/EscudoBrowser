@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EscudoWeb</string>
+    <string name="home_subtitle">Cole qualquer URL e navegue em tela cheia sem anúncios, pop-ups ou rastreadores.</string>
+    <string name="url_hint">Cole a URL ou pesquise...</string>
+    <string name="paste_and_go">Colar e Abrir</string>
+    <string name="open_site">Abrir em Tela Cheia</string>
+    <string name="shield_active">Escudo Ativo</string>
+    <string name="shield_paused">Escudo Pausado</string>
+    <string name="ads_blocked_count">%1$d bloqueados</string>
+    <string name="nav_back">Voltar</string>
+    <string name="nav_forward">Avançar</string>
+    <string name="nav_reload">Recarregar</string>
+    <string name="nav_home">Início</string>
+    <string name="nav_fullscreen">Tela Cheia</string>
+    <string name="nav_exit_fullscreen">Mostrar Barra</string>
+    <string name="nav_shield">Configurações do Escudo</string>
+    <string name="nav_bookmark">Favoritar site</string>
+    <string name="nav_clear">Limpar campo</string>
+    <string name="nav_paste">Colar link</string>
+</resources>
